@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Formula 1 Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+#page-loader{
+position:fixed;
+top:0;
+left:0;
+width:100vw;
+height:100vh;
+background:black;
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:99999;
+display:none;
+}
+
+#page-loader img{
+width:100vw;
+height:100vh;
+object-fit:cover;
+}
+/* ===== RESET & BASE ===== */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Poppins,sans-serif;color:white;background:#0a0a0a;min-height:100vh;}
+input,button,select,textarea{font-family:Poppins,sans-serif;}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ===== NAVBAR ===== */
+nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 6%;
+  background:#000;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  position:sticky;
+  top:0;
+  z-index:1000;
+}
+nav img{height:36px;cursor:pointer;}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap;}
+nav a{
+  color:white;
+  text-decoration:none;
+  padding:6px 10px;
+  border-radius:4px;
+  transition:0.3s;
+  font-size:14px;
+  white-space:nowrap;
+}
+nav a:hover,nav a.active-link{color:#e10600;}
+
+/* Hamburger */
+.hamburger{
+  display:none;
+  flex-direction:column;
+  gap:5px;
+  cursor:pointer;
+  padding:4px;
+}
+.hamburger span{
+  display:block;
+  width:24px;
+  height:2px;
+  background:white;
+  border-radius:2px;
+  transition:0.3s;
+}
+.mobile-menu{
+  display:none;
+  flex-direction:column;
+  background:#000;
+  padding:10px 6%;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+.mobile-menu a{
+  color:white;
+  text-decoration:none;
+  padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  font-size:15px;
+}
+.mobile-menu a:hover{color:#e10600;}
+.mobile-menu.open{display:flex;}
+
+@media(max-width:680px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+}
+
+/* ===== SECTION BASE ===== */
+.section{padding:60px 6%;text-align:center;}
+.section h2{font-family:"Racing Sans One",sans-serif;font-size:clamp(22px,4vw,36px);margin-bottom:40px;letter-spacing:1px;}
+
+/* ===== GRID ===== */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:24px;
+}
+
+/* ===== CARD ===== */
+.card{
+  background:rgba(26,26,26,0.8);
+  backdrop-filter:blur(10px);
+  padding:16px;
+  border-radius:12px;
+  transition:transform 0.3s,box-shadow 0.3s;
+  border:1px solid rgba(255,255,255,0.05);
+  cursor:pointer;
+}
+.card img{width:100%;height:220px;object-fit:cover;border-radius:8px;}
+.card h3{margin-top:10px;font-size:15px;}
+.card p{color:#e10600;font-weight:600;margin-top:4px;font-size:14px;}
+.card:hover{transform:scale(1.04);box-shadow:0 12px 35px rgba(0,0,0,0.6);}
+
+/* ===== HOME PAGE ===== */
+#page-home{
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  overflow:hidden;
+  background:black;
+}
+#page-home.active{display:flex;}
+.hero{flex:1;overflow:hidden;position:relative;}
+.hero video{width:100%;height:100%;object-fit:cover;display:block;}
+#muteBtn{
+  position:absolute;
+  top:16px;right:16px;
+  z-index:10;
+  background:rgba(0,0,0,0.55);
+  border:1px solid rgba(255,255,255,0.2);
+  color:white;
+  font-size:22px;
+  width:44px;height:44px;
+  border-radius:50%;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.2s;
+  padding:0;
+}
+#muteBtn:hover{background:rgba(225,6,0,0.7);}
+.hero-overlay{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  padding:30px 6%;
+  background:linear-gradient(transparent,rgba(0,0,0,0.85));
+  text-align:center;
+}
+.hero-overlay h1{font-family:"Racing Sans One",sans-serif;font-size:clamp(28px,6vw,60px);letter-spacing:2px;}
+.hero-overlay p{color:rgba(255,255,255,0.7);font-size:clamp(13px,2vw,17px);margin-top:8px;}
+footer{background:black;text-align:center;padding:14px;font-size:13px;color:rgba(255,255,255,0.5);}
+
+/* ===== HOME: No video fallback ===== */
+.hero-fallback{
+  display:none;
+  flex:1;
+  background:linear-gradient(135deg,#0a0a0a 0%,#1a0000 50%,#0a0a0a 100%);
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+  padding:40px;
+}
+
+/* ===== LOGIN PAGE ===== */
+#page-login{background:#e9e7e6;color:#000;min-height:100vh;}
+#page-login.active{display:block;}
+.topbar{
+  background:#3d3d45;
+  color:white;
+  display:flex;
+  justify-content:center;
+  gap:40px;
+  padding:15px;
+  font-size:18px;
+}
+.topbar span{cursor:pointer;padding-bottom:8px;transition:0.3s;}
+.topbar span.active{border-bottom:3px solid #e10600;}
+.login-container{
+  width:min(700px,90%);
+  margin:50px auto;
+  padding:0 10px;
+}
+.login-container h1{font-size:clamp(28px,6vw,48px);margin-bottom:20px;color:#000;}
+.login-container hr{border-color:#ccc;margin-bottom:10px;}
+.login-container label{display:block;margin-top:20px;font-size:16px;color:#000;}
+.login-container input{
+  width:100%;
+  padding:14px;
+  margin-top:8px;
+  border-radius:10px;
+  border:1px solid #333;
+  font-size:15px;
+  background:white;
+  color:#000;
+}
+.login-container button{
+  margin-top:24px;
+  background:#e10600;
+  border:none;
+  color:white;
+  padding:12px 28px;
+  border-radius:6px;
+  font-size:16px;
+  cursor:pointer;
+  width:100%;
+}
+.login-container button:hover{background:#ff1e00;}
+.links{margin-top:10px;text-align:right;}
+.links a{border-bottom:2px solid red;text-decoration:none;color:#000;font-size:14px;}
+#registerForm{display:none;}
+
+/* ===== HISTORY PAGE ===== */
+#page-history{background:#0a0a0a;}
+.history-block{
+  max-width:860px;
+  margin:0 auto 36px;
+  text-align:left;
+  background:rgba(255,255,255,0.03);
+  border-left:4px solid #e10600;
+  padding:20px 24px;
+  border-radius:0 10px 10px 0;
+}
+.history-block h3{color:#e10600;margin-bottom:8px;font-size:18px;}
+.history-block p{color:rgba(255,255,255,0.8);line-height:1.7;font-size:14px;}
+
+/* ===== BOOKINGS ===== */
+#page-bookings{background:#0a0a0a;}
+.ticketBox{
+  margin-top:30px;
+  max-width:500px;
+  margin-left:auto;
+  margin-right:auto;
+  background:#111;
+  padding:24px;
+  border-radius:10px;
+  border:1px solid #e10600;
+  text-align:left;
+  line-height:1.9;
+}
+.ticketBox h3{color:#e10600;margin-bottom:10px;}
+
+/* ===== PAYMENT MODAL ===== */
+.modal-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.85);
+  z-index:9000;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.modal-overlay.open{display:flex;}
+.modal-box{
+  background:#141414;
+  border-radius:14px;
+  padding:30px 28px;
+  width:min(420px,100%);
+  border:1px solid rgba(255,255,255,0.08);
+  animation:fadeIn 0.3s ease;
+}
+.modal-box h1{
+  font-family:"Racing Sans One",sans-serif;
+  text-align:center;
+  color:#e10600;
+  font-size:28px;
+  margin-bottom:6px;
+}
+.modal-box p{text-align:center;font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:16px;}
+.modal-box input{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  background:#222;
+  border:none;
+  border-radius:8px;
+  color:white;
+  font-size:14px;
+}
+.modal-box button{
+  width:100%;
+  padding:13px;
+  margin-top:18px;
+  background:#e10600;
+  border:none;
+  border-radius:8px;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:15px;
+  transition:0.2s;
+}
+.modal-box button:hover{background:#ff1e00;}
+.modal-close{
+  float:right;
+  background:none;
+  border:none;
+  color:rgba(255,255,255,0.5);
+  font-size:22px;
+  cursor:pointer;
+  margin-top:-4px;
+  padding:0;
+  width:auto;
+  margin-top:0;
+}
+.modal-close:hover{color:white;}
+.pay-error{color:#ff4d4d;margin-top:10px;font-size:13px;}
+
+/* ===== TEAMS PAGE ===== */
+#page-teams{
+  background:
+    radial-gradient(circle at 20% 20%,#1a1a1a,transparent 40%),
+    radial-gradient(circle at 80% 80%,#111,transparent 40%),
+    linear-gradient(135deg,#0a0a0a,#111,#0a0a0a);
+}
+/* ===== DRIVERS PAGE ===== */
+#page-drivers{
+  background:
+    radial-gradient(circle at 20% 20%,#1a1a1a,transparent 40%),
+    radial-gradient(circle at 80% 80%,#111,transparent 40%),
+    linear-gradient(135deg,#0a0a0a,#111,#0a0a0a);
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:480px){
+  .section{padding:40px 4%;}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;}
+  .card img{height:160px;}
+  .topbar{font-size:15px;gap:24px;}
+}
+
+/* ===== BIOGRAPHY MODAL ===== */
+@keyframes bioFadeIn{
+  from{opacity:0;transform:translateY(20px) scale(0.98);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+#bio-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.88);
+  z-index:9500;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  opacity:0;
+  transition:opacity 0.4s ease;
+  display:none;
+}
+#bio-overlay.bio-open{
+  display:flex;
+}
+#bio-overlay.bio-visible{
+  opacity:1;
+}
+#bio-box{
+  background:#141414;
+  border-radius:16px;
+  width:min(680px,100%);
+  max-height:88vh;
+  overflow-y:auto;
+  border:1px solid rgba(255,255,255,0.08);
+  animation:bioFadeIn 0.45s ease forwards;
+  position:relative;
+  scrollbar-width:thin;
+  scrollbar-color:#e10600 #1a1a1a;
+}
+#bio-box::-webkit-scrollbar{width:5px;}
+#bio-box::-webkit-scrollbar-track{background:#1a1a1a;}
+#bio-box::-webkit-scrollbar-thumb{background:#e10600;border-radius:4px;}
+.bio-hero{
+display:none;
+}
+.bio-hero img{
+width:100%;
+height:100%;
+object-fit:cover;
+object-position:center;
+display:block;
+}
+.bio-hero::before{
+content:"";
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:inherit;
+filter:blur(20px);
+z-index:-1;
+}
+.bio-hero-gradient{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(transparent 30%,#141414 100%);
+}
+.bio-header{
+  padding:0 28px 20px;
+  margin-top:-50px;
+  position:relative;
+}
+.bio-header h2{
+  font-family:"Racing Sans One",sans-serif;
+  font-size:clamp(22px,4vw,32px);
+  color:#fff;
+  letter-spacing:1px;
+}
+.bio-header .bio-tag{
+  display:inline-block;
+  margin-top:16px;
+  background:#e10600;
+  color:#fff;
+  font-size:12px;
+  font-weight:600;
+  padding:3px 12px;
+  border-radius:20px;
+  letter-spacing:0.5px;
+}
+.bio-close{
+  position:absolute;
+  top:16px;
+  right:16px;
+  background:rgba(0,0,0,0.6);
+  border:1px solid rgba(255,255,255,0.15);
+  color:white;
+  font-size:20px;
+  width:38px;height:38px;
+  border-radius:50%;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.2s;
+  z-index:10;
+}
+.bio-close:hover{background:#e10600;}
+.bio-stats{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:0 28px 20px;
+}
+.bio-stat{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:8px;
+  padding:10px 16px;
+  flex:1;
+  min-width:110px;
+  text-align:center;
+}
+.bio-stat .stat-label{font-size:11px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;}
+.bio-stat .stat-value{font-size:15px;font-weight:600;color:#fff;}
+.bio-body{
+  padding:20px 28px 28px;
+  color:rgba(255,255,255,0.8);
+  line-height:1.8;
+  font-size:14px;
+  border-top:1px solid rgba(255,255,255,0.06);
+}
+.bio-body p{margin-bottom:12px;}
+.bio-body p:last-child{margin-bottom:0;}
+@media(max-width:480px){
+  .bio-header{padding:0 18px 16px;}
+  .bio-stats{padding:0 18px 16px;}
+  .bio-body{padding:16px 18px 22px;}
+  .bio-hero{height:180px;}
+}
+
+</style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="main-nav" style="display:none;">
+  <img src="https://i.pinimg.com/1200x/52/d5/59/52d5598a7c1b5ee04954924c6be828b2.jpg" onclick="navigate('home')">
+  <div class="nav-links">
+    <a href="#" onclick="navigate('home')">Home</a>
+    <a href="#" onclick="navigate('teams')">Teams</a>
+    <a href="#" onclick="navigate('drivers')">Drivers</a>
+    <a href="#" onclick="navigate('bookings')">Bookings</a>
+    <a href="#" onclick="navigate('history')">History</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#" onclick="navigate('home');toggleMenu();">Home</a>
+  <a href="#" onclick="navigate('teams');toggleMenu();">Teams</a>
+  <a href="#" onclick="navigate('drivers');toggleMenu();">Drivers</a>
+  <a href="#" onclick="navigate('bookings');toggleMenu();">Bookings</a>
+  <a href="#" onclick="navigate('history');toggleMenu();">History</a>
+</div>
+
+<!-- ============================= -->
+<!-- PAGE: HOME                    -->
+<!-- ============================= -->
+<div id="page-home" class="page" style="height:calc(100vh - 0px);flex-direction:column;overflow:hidden;background:black;">
+  <div class="hero" id="hero-section">
+    <video id="hero-video" autoplay playsinline  preload="auto">
+      <source src="f1vid.mp4" type="video/mp4">
+    </video>
+    <button id="muteBtn" onclick="toggleMute()" title="Toggle Sound">🔇</button>
+    <div class="hero-overlay">
+      <h1>FORMULA 1 </h1>
+      <p>The pinnacle of motorsport</p>
+    </div>
+  </div>
+  <footer>© Formula 1 2026</footer>
+</div>
+
+<!-- ============================= -->
+<!-- PAGE: LOGIN                   -->
+<!-- ============================= -->
+<div id="page-login" class="page" style="background:#e9e7e6;color:#000;min-height:100vh;">
+  <div class="topbar">
+    <span id="loginTab" class="active" onclick="showLogin()">Sign in</span>
+    <span id="registerTab" onclick="showRegister()">Register</span>
+  </div>
+  <div class="login-container">
+
+    <div id="loginForm">
+      <h1>SIGN IN</h1>
+      <hr>
+      <label>Email address</label>
+      <input type="email" id="loginEmail" placeholder="Enter your email">
+<div id="loginEmailError" style="color:red;font-size:14px;margin-top:5px;"></div>
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter your password">
+      
+      <button onclick="login()">SIGN IN</button>
+    </div>
+
+    <div id="registerForm">
+      <h1>REGISTER</h1>
+      <hr>
+      <label>Email address</label>
+      <input type="email" id="registerEmail" placeholder="Enter email">
+<div id="registerEmailError" style="color:red;font-size:14px;margin-top:5px;"></div>
+      <label>Password</label>
+      <input type="password" id="registerPassword" placeholder="Create password">
+<div id="passwordError" style="color:red;font-size:14px;margin-top:5px;"></div>
+      <label>Confirm Password</label>
+      <input type="password" id="confirmPassword" placeholder="Confirm password">
+      <button onclick="register()">REGISTER</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- PAGE: TEAMS                   -->
+<!-- ============================= -->
+<div id="page-teams" class="page">
+  <div class="section">
+    <h2>All F1 Teams</h2>
+    <div class="grid">
+      <div class="card" onclick="showBio('team','Red Bull Racing')"><img src="https://i.pinimg.com/1200x/28/ee/6c/28ee6c55b8e3d6414342daf10d97fe5a.jpg"><h3>Red Bull Racing</h3></div>
+      <div class="card" onclick="showBio('team','Ferrari')"><img src="https://i.pinimg.com/736x/f9/bb/d0/f9bbd05c53f8ed39eba3bcc5dda98fa5.jpg"><h3>Ferrari</h3></div>
+      <div class="card" onclick="showBio('team','Mercedes')"><img src="https://i.pinimg.com/736x/09/5e/4c/095e4c19d7f609e23bbe73b28372b579.jpg"><h3>Mercedes</h3></div>
+      <div class="card" onclick="showBio('team','McLaren')"><img src="https://i.pinimg.com/736x/75/79/2a/75792aa9a64b81402150aa741ae7c918.jpg"><h3>McLaren</h3></div>
+      <div class="card" onclick="showBio('team','Aston Martin')"><img src="https://i.pinimg.com/1200x/b6/4a/57/b64a5745c7786e8b5c96df096eeebb69.jpg"><h3>Aston Martin</h3></div>
+      <div class="card" onclick="showBio('team','Alpine')"><img src="https://i.pinimg.com/1200x/4b/78/9e/4b789eb2bfdb96cea5d9a3554d6aa9db.jpg" onerror="this.src='https://placehold.co/400x300/111/e10600?text=Alpine'"><h3>Alpine</h3></div>
+      <div class="card" onclick="showBio('team','Williams')"><img src="https://i.pinimg.com/1200x/be/5a/a7/be5aa7ad30cb12c55e46e2ad8cdf8ded.jpg"><h3>Williams</h3></div>
+      <div class="card" onclick="showBio('team','Haas')"><img src="https://i.pinimg.com/736x/69/31/43/693143480c930547e6fd1e19f97aba97.jpg"><h3>Haas</h3></div>
+      <div class="card" onclick="showBio('team','Racing Bulls')"><img src="https://i.pinimg.com/736x/88/a9/f8/88a9f8975ca081847b8164d4bd362f37.jpg"><h3>Racing Bulls</h3></div>
+      <div class="card" onclick="showBio('team','Audi')"><img src="https://i.pinimg.com/1200x/cb/92/97/cb92974fb461bcb3648658c2c82ef622.jpg"><h3>Audi</h3></div>
+      <div class="card" onclick="showBio('team','Cadillac')"><img src="https://i.pinimg.com/736x/6e/95/ef/6e95ef95e3e623d37edff5309531a9f1.jpg"><h3>Cadillac</h3></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- PAGE: DRIVERS                 -->
+<!-- ============================= -->
+<div id="page-drivers" class="page">
+  <div class="section">
+    <h2>Current F1 Drivers</h2>
+    <div class="grid">
+      <div class="card" onclick="showBio('driver','Lewis Hamilton')"><img src="https://i.pinimg.com/1200x/4e/ad/41/4ead41fa921afee5bff5cb2e81a478c5.jpg"><h3>Lewis Hamilton</h3><p>#44</p></div>
+      <div class="card" onclick="showBio('driver','Max Verstappen')"><img src="https://i.pinimg.com/1200x/83/c4/0e/83c40e8e59cdb081bb24d5bcfc11f731.jpg"><h3>Max Verstappen</h3><p>#1</p></div>
+      <div class="card" onclick="showBio('driver','Charles Leclerc')"><img src="https://i.pinimg.com/736x/48/27/10/482710edc912d09c3688f114e25062a5.jpg"><h3>Charles Leclerc</h3><p>#16</p></div>
+      <div class="card" onclick="showBio('driver','Lando Norris')"><img src="https://i.pinimg.com/736x/48/67/de/4867de23c09a5c312d78be8d16b009d5.jpg"><h3>Lando Norris</h3><p>#4</p></div>
+      <div class="card" onclick="showBio('driver','Carlos Sainz')"><img src="https://i.pinimg.com/736x/6f/41/d4/6f41d429b13002a27b0469e0d7370458.jpg"><h3>Carlos Sainz</h3><p>#55</p></div>
+      <div class="card" onclick="showBio('driver','George Russell')"><img src="https://i.pinimg.com/1200x/9f/7f/63/9f7f6367f480ca8a5872da5753cd9c37.jpg"><h3>George Russell</h3><p>#63</p></div>
+      <div class="card" onclick="showBio('driver','Fernando Alonso')"><img src="https://i.pinimg.com/1200x/ea/3e/b6/ea3eb673a5f7c92eb556b3de131f1211.jpg"><h3>Fernando Alonso</h3><p>#14</p></div>
+      <div class="card" onclick="showBio('driver','Oscar Piastri')"><img src="https://i.pinimg.com/736x/a2/51/ef/a251ef15db8c3d9ae425b5b999e1fc26.jpg"><h3>Oscar Piastri</h3><p>#81</p></div>
+      <div class="card" onclick="showBio('driver','Sergio Pérez')"><img src="https://i.pinimg.com/736x/17/7f/fd/177ffd1d88207fd5a720b3389531d2bd.jpg"><h3>Sergio Pérez</h3><p>#11</p></div>
+      <div class="card" onclick="showBio('driver','Pierre Gasly')"><img src="https://i.pinimg.com/736x/d4/8d/0b/d48d0bb82c539e673985bc24f1d4df48.jpg"><h3>Pierre Gasly</h3><p>#10</p></div>
+      <div class="card" onclick="showBio('driver','Esteban Ocon')"><img src="https://i.pinimg.com/736x/39/2d/bb/392dbb7caf8cbd81ae79c675cb7bd993.jpg"><h3>Esteban Ocon</h3><p>#31</p></div>
+      <div class="card" onclick="showBio('driver','Lance Stroll')"><img src="https://i.pinimg.com/736x/22/53/ac/2253ac6a2a67bf8fa03a2ab577af45e7.jpg"><h3>Lance Stroll</h3><p>#18</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- PAGE: BOOKINGS                -->
+<!-- ============================= -->
+<div id="page-bookings" class="page">
+  <div class="section">
+    <h2>Book F1 Race Tickets</h2>
+    <div class="grid">
+      <div class="card" onclick="openPayment('Bahrain GP')"><img src="https://i.pinimg.com/1200x/ee/63/1e/ee631ed3da39f8c7a230e514db419434.jpg"><h3>Bahrain International Circuit</h3><p>Bahrain GP</p></div>
+      <div class="card" onclick="openPayment('Saudi Arabian GP')"><img src="https://i.pinimg.com/736x/bb/1b/19/bb1b19b472fa02c8d0cca153dbcd7c7d.jpg"><h3>Jeddah Corniche Circuit</h3><p>Saudi Arabian GP</p></div>
+      <div class="card" onclick="openPayment('Australian GP')"><img src="https://i.pinimg.com/1200x/ac/9e/7f/ac9e7fdeb91f9d96f9dc044f894755f7.jpg"><h3>Albert Park Circuit</h3><p>Australian GP</p></div>
+      <div class="card" onclick="openPayment('Japanese GP')"><img src="https://i.pinimg.com/1200x/23/24/c1/2324c11517b29bf366eea0fd2ce8db7f.jpg"><h3>Suzuka Circuit</h3><p>Japanese GP</p></div>
+      <div class="card" onclick="openPayment('Chinese GP')"><img src="https://i.pinimg.com/1200x/9f/0b/91/9f0b91544bd1f4ecaad92d997bdde211.jpg"><h3>Shanghai Circuit</h3><p>Chinese GP</p></div>
+      <div class="card" onclick="openPayment('Miami GP')"><img src="https://i.pinimg.com/736x/52/7d/0a/527d0a8fe7616fbf12e21882487bbe64.jpg"><h3>Miami International Autodrome</h3><p>Miami GP</p></div>
+      <div class="card" onclick="openPayment('Monaco GP')"><img src="https://i.pinimg.com/1200x/f4/75/f7/f475f7aa229b9f60fd2a2826e697c7ff.jpg"><h3>Monaco Circuit</h3><p>Monaco GP</p></div>
+      <div class="card" onclick="openPayment('Spanish GP')"><img src="https://i.pinimg.com/1200x/de/f2/1c/def21c429d76e76bdf1a586c395049be.jpg"><h3>Catalunya Circuit</h3><p>Spanish GP</p></div>
+      <div class="card" onclick="openPayment('Austrian GP')"><img src="https://i.pinimg.com/1200x/a0/e9/85/a0e98514ccfc4bf45eb21fcb68c26023.jpg"><h3>Red Bull Ring</h3><p>Austrian GP</p></div>
+      <div class="card" onclick="openPayment('British GP')"><img src="https://i.pinimg.com/1200x/1d/3c/8c/1d3c8c7c1588d6a11697be135de344fc.jpg"><h3>Silverstone Circuit</h3><p>British GP</p></div>
+      <div class="card" onclick="openPayment('Italian GP')"><img src="https://i.pinimg.com/1200x/91/80/fc/9180fc0081bedd3092b995854606840d.jpg"><h3>Monza Circuit</h3><p>Italian GP</p></div>
+      <div class="card" onclick="openPayment('Singapore GP')"><img src="https://i.pinimg.com/1200x/c2/d5/f1/c2d5f17df95c1c6308e95e1db6d143f1.jpg"><h3>Marina Bay Circuit</h3><p>Singapore GP</p></div>
+      <div class="card" onclick="openPayment('United States GP')"><img src="https://i.pinimg.com/1200x/74/8f/15/748f1582ae3dc3e1f87ded95531a11b6.jpg"><h3>Circuit of the Americas</h3><p>USA GP</p></div>
+      <div class="card" onclick="openPayment('Mexican GP')"><img src="https://i.pinimg.com/1200x/85/16/d5/8516d59f7139a4353361f9e11bb40071.jpg"><h3>Autodromo Hermanos Rodriguez</h3><p>Mexican GP</p></div>
+      <div class="card" onclick="openPayment('Brazilian GP')"><img src="https://i.pinimg.com/1200x/3e/6a/54/3e6a54222e80b6789a048583b275a217.jpg"><h3>Interlagos Circuit</h3><p>Brazilian GP</p></div>
+      <div class="card" onclick="openPayment('Las Vegas GP')"><img src="https://i.pinimg.com/736x/50/8d/71/508d710cd3882aba39917d9105d6e7a9.jpg"><h3>Las Vegas Strip Circuit</h3><p>Las Vegas GP</p></div>
+    </div>
+    <div id="ticketArea"></div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- PAGE: HISTORY                 -->
+<!-- ============================= -->
+<div id="page-history" class="page">
+  <div class="section">
+    <h2>Formula 1 History</h2>
+    <div class="history-block"><h3>1950 – The Beginning</h3><p>The first Formula 1 World Championship race took place at Silverstone in the United Kingdom. Italian driver Giuseppe Farina became the first world champion.</p></div>
+    <div class="history-block"><h3>1960s – Engineering Revolution</h3><p>Rear-engine cars became the standard in Formula 1, dramatically improving performance. Legendary drivers like Jim Clark dominated the decade.</p></div>
+    <div class="history-block"><h3>1970s – Aerodynamics Era</h3><p>Ground-effect aerodynamics were introduced, allowing cars to generate more downforce and corner faster. Safety improvements also began during this time.</p></div>
+    <div class="history-block"><h3>1980s – Turbo Power</h3><p>Turbocharged engines produced enormous power. The intense rivalry between Ayrton Senna and Alain Prost became one of the most famous in motorsport history.</p></div>
+    <div class="history-block"><h3>1994 – Safety Changes</h3><p>The tragic deaths of Ayrton Senna and Roland Ratzenberger led to major safety reforms, including improved track design and stronger car structures.</p></div>
+    <div class="history-block"><h3>2000-2004 – Schumacher Dominance</h3><p>Michael Schumacher dominated the sport with Ferrari, winning five consecutive world championships and becoming one of the greatest drivers in history.</p></div>
+    <div class="history-block"><h3>2014 – Hybrid Era</h3><p>Formula 1 introduced hybrid turbo power units, combining internal combustion engines with electric energy recovery systems.</p></div>
+    <div class="history-block"><h3>Modern Era</h3><p>Today Formula 1 focuses on sustainability, cost caps, and advanced technology while remaining the pinnacle of global motorsport.</p></div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- PAYMENT MODAL                 -->
+<!-- ============================= -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closePayment()">✕</button>
+    <h1>F1 Payment</h1>
+    <p id="modalCircuitName"></p>
+    <input id="payName" placeholder="Card Holder Name">
+    <input id="payCard" placeholder="Card Number (16 digits)">
+    <input id="payExpiry" placeholder="Expiry Date (MM/YY)">
+    <input id="payCVV" type="password" placeholder="CVV">
+    <div id="payError" class="pay-error"></div>
+    <button onclick="pay()">Pay Now</button>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- BIOGRAPHY MODAL               -->
+<!-- ============================= -->
+<div id="bio-overlay" onclick="handleBioOverlayClick(event)">
+  <div id="bio-box">
+    <div class="bio-hero">
+      <img id="bio-img" src="" alt="">
+      <div class="bio-hero-gradient"></div>
+      <button class="bio-close" onclick="closeBio()">✕</button>
+    </div>
+    <div class="bio-header">
+      <h2 id="bio-name"></h2>
+      <span class="bio-tag" id="bio-tag"></span>
+    </div>
+    <div class="bio-stats" id="bio-stats"></div>
+    <div class="bio-body" id="bio-body"></div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- JAVASCRIPT                    -->
+<!-- ============================= -->
+<script>
+
+/* ====== STATE ====== */
+let currentPage = null;
+let selectedCircuit = localStorage.getItem("selectedCircuit") || "";
+
+const raceSchedule = {
+  "Bahrain GP":      {raceDate:"2 March 2026",    raceTime:"6:00 PM"},
+  "Saudi Arabian GP":{raceDate:"9 March 2026",    raceTime:"8:00 PM"},
+  "Australian GP":   {raceDate:"23 March 2026",   raceTime:"3:00 PM"},
+  "Japanese GP":     {raceDate:"6 April 2026",    raceTime:"2:00 PM"},
+  "Chinese GP":      {raceDate:"20 April 2026",   raceTime:"3:00 PM"},
+  "Miami GP":        {raceDate:"4 May 2026",      raceTime:"4:30 PM"},
+  "Monaco GP":       {raceDate:"25 May 2026",     raceTime:"3:00 PM"},
+  "Spanish GP":      {raceDate:"1 June 2026",     raceTime:"3:00 PM"},
+  "Austrian GP":     {raceDate:"29 June 2026",    raceTime:"3:00 PM"},
+  "British GP":      {raceDate:"6 July 2026",     raceTime:"3:00 PM"},
+  "Italian GP":      {raceDate:"7 September 2026",raceTime:"3:00 PM"},
+  "Singapore GP":    {raceDate:"21 September 2026",raceTime:"8:00 PM"},
+  "United States GP":{raceDate:"19 October 2026", raceTime:"3:00 PM"},
+  "Mexican GP":      {raceDate:"26 October 2026", raceTime:"3:00 PM"},
+  "Brazilian GP":    {raceDate:"9 November 2026", raceTime:"2:00 PM"},
+  "Las Vegas GP":    {raceDate:"22 November 2026",raceTime:"10:00 PM"}
+};
+
+/* ====== BIOGRAPHY DATA ====== */
+const teamData = {
+  "Red Bull Racing": {
+    img:"https://i.pinimg.com/1200x/28/ee/6c/28ee6c55b8e3d6414342daf10d97fe5a.jpg",
+    tag:"Constructor · Milton Keynes, UK",
+    stats:[{l:"Founded",v:"2005"},{l:"Base",v:"Milton Keynes"},{l:"Championships",v:"6"},{l:"Race Wins",v:"120+"}],
+    bio:"<p>Red Bull Racing was founded in 2005 after energy drink giant Red Bull GmbH purchased the Jaguar Racing team. Based in Milton Keynes, England, the team rapidly rose to become one of Formula 1's most dominant forces.</p><p>Under the technical genius of Adrian Newey and the leadership of Christian Horner, Red Bull secured four consecutive Constructors' and Drivers' Championships from 2010 to 2013 with Sebastian Vettel. The team then embarked on another era of dominance with Max Verstappen, claiming the title in 2021, 2022, 2023, and 2024.</p><p>Known for their innovative chassis designs and aggressive development philosophy, Red Bull Racing continues to set the benchmark for performance in modern Formula 1.</p>"
+  },
+  "Ferrari": {
+    img:"https://i.pinimg.com/736x/f9/bb/d0/f9bbd05c53f8ed39eba3bcc5dda98fa5.jpg",
+    tag:"Constructor · Maranello, Italy",
+    stats:[{l:"Founded",v:"1950"},{l:"Base",v:"Maranello"},{l:"Championships",v:"16"},{l:"Race Wins",v:"240+"}],
+    bio:"<p>Scuderia Ferrari is the oldest and most successful team in Formula 1 history, having competed in every World Championship season since 1950. Founded by Enzo Ferrari, the Prancing Horse is more than a team — it is an institution and a symbol of Italian passion.</p><p>Ferrari has produced legendary drivers including Michael Schumacher, who claimed five consecutive titles with the team from 2000 to 2004, and Niki Lauda, whose story of survival and return after his 1976 crash remains one of sport's greatest tales.</p><p>With 16 Constructors' Championships and over 240 race victories, Ferrari's record is unmatched. The team continues to develop cutting-edge technology from their iconic Maranello factory, driven by the goal of returning to the very top of Formula 1.</p>"
+  },
+  "Mercedes": {
+    img:"https://i.pinimg.com/736x/09/5e/4c/095e4c19d7f609e23bbe73b28372b579.jpg",
+    tag:"Constructor · Brackley, UK",
+    stats:[{l:"Founded",v:"2010"},{l:"Base",v:"Brackley"},{l:"Championships",v:"8"},{l:"Race Wins",v:"125+"}],
+    bio:"<p>Mercedes-AMG Petronas Formula One Team returned to F1 as a constructor in 2010 after acquiring Brawn GP. What followed was arguably the most dominant era in Formula 1 history — eight consecutive Constructors' Championships from 2014 to 2021.</p><p>Lewis Hamilton claimed six of his seven World Drivers' Championships with the team during this period, establishing himself as the most successful driver in the sport's history. The team combined technical excellence with commercial ambition under team principal Toto Wolff.</p><p>Engineered from Brackley with power units built in Brixworth, Mercedes continue to push at the front of the grid as they aim to add to their extraordinary record haul of titles.</p>"
+  },
+  "McLaren": {
+    img:"https://i.pinimg.com/736x/75/79/2a/75792aa9a64b81402150aa741ae7c918.jpg",
+    tag:"Constructor · Woking, UK",
+    stats:[{l:"Founded",v:"1963"},{l:"Base",v:"Woking"},{l:"Championships",v:"8"},{l:"Race Wins",v:"183+"}],
+    bio:"<p>McLaren Racing was founded by New Zealand driver Bruce McLaren in 1963 and has grown into one of Formula 1's most storied and successful teams. Based at the McLaren Technology Centre in Woking, the team has produced champions including Emerson Fittipaldi, James Hunt, Ayrton Senna, Mika Häkkinen, and Lewis Hamilton.</p><p>The late 1980s and early 1990s represented McLaren's golden era, with Senna and Prost battling ferociously for championships in the iconic Marlboro livery. After a difficult period in the mid-2010s, McLaren staged a remarkable revival.</p><p>With Lando Norris and Oscar Piastri leading the charge in their signature papaya orange, McLaren is once again competing at the very front of Formula 1 and targeting further championship glory.</p>"
+  },
+  "Aston Martin": {
+    img:"https://i.pinimg.com/1200x/b6/4a/57/b64a5745c7786e8b5c96df096eeebb69.jpg",
+    tag:"Constructor · Silverstone, UK",
+    stats:[{l:"Rebranded",v:"2021"},{l:"Base",v:"Silverstone"},{l:"Best Season",v:"2023"},{l:"Podiums",v:"10+"}],
+    bio:"<p>Aston Martin Aramco Formula One Team entered the sport under their current name in 2021, with the rebranding coming with significant investment from Lawrence Stroll. The team's lineage traces back through Racing Point and the beloved Force India.</p><p>The 2023 season saw a dramatic leap forward with Fernando Alonso at the wheel, as the Spaniard immediately took the team to new heights — scoring numerous podiums and challenging at the front of midfield races.</p><p>Operating from a brand new state-of-the-art factory at Silverstone, Aston Martin is undergoing one of the most ambitious transformations in the paddock, investing heavily as they target their first championship in the years ahead.</p>"
+  },
+  "Alpine": {
+    img:"https://i.pinimg.com/1200x/4b/78/9e/4b789eb2bfdb96cea5d9a3554d6aa9db.jpg",
+    tag:"Constructor · Enstone, UK",
+    stats:[{l:"Rebranded",v:"2021"},{l:"Base",v:"Enstone"},{l:"Heritage",v:"Renault F1"},{l:"Championships",v:"2"}],
+    bio:"<p>Alpine F1 Team is the rebranded version of the Renault Formula One works team, adopting the name of the French automaker's sports car division in 2021. As Renault, the team won back-to-back championships in 2005 and 2006 with Fernando Alonso.</p><p>The team is based in Enstone, England, with engines produced in Viry-Châtillon, France. Their return as Alpine brought renewed French national pride and ambition to the paddock.</p><p>Operating as a fully French constructor at heart, Alpine's long-term vision is to recapture past championship glories through sustained investment in talent and technology.</p>"
+  },
+  "Williams": {
+    img:"https://i.pinimg.com/1200x/be/5a/a7/be5aa7ad30cb12c55e46e2ad8cdf8ded.jpg",
+    tag:"Constructor · Grove, UK",
+    stats:[{l:"Founded",v:"1977"},{l:"Base",v:"Grove"},{l:"Championships",v:"9"},{l:"Race Wins",v:"114+"}],
+    bio:"<p>Williams Racing is one of Formula 1's most celebrated teams, founded by Sir Frank Williams and Patrick Head in 1977. From their base in Grove, Oxfordshire, Williams dominated the sport through the 1980s and 1990s, winning seven Constructors' Championships and five Drivers' titles.</p><p>The team produced legends including Nigel Mansell, Damon Hill, Jacques Villeneuve, and Alain Prost. Their technical innovations in aerodynamics and active suspension helped define modern F1 car design.</p><p>Now owned by Dorilton Capital following Sir Frank's passing in 2021, Williams continues to rebuild with pride, carrying the weight of a remarkable legacy as they work to return to the front of the grid.</p>"
+  },
+  "Haas": {
+    img:"https://i.pinimg.com/736x/69/31/43/693143480c930547e6fd1e19f97aba97.jpg",
+    tag:"Constructor · Kannapolis, USA",
+    stats:[{l:"Founded",v:"2016"},{l:"Base",v:"Kannapolis, USA"},{l:"Best Season",v:"5th (2018)"},{l:"Engine",v:"Ferrari"}],
+    bio:"<p>Haas F1 Team is the only American-owned constructor in Formula 1, founded by Gene Haas. The team made a stunning debut in 2016, scoring points on their very first race — one of the best debut performances in F1 history.</p><p>Unique in its operating model, Haas uses Ferrari power units and sources parts from Dallara, allowing the team to compete above its budget. They are based in Kannapolis, North Carolina, with an operational hub in Banbury, England.</p><p>After rebuilding with fresh talent following a turbulent period, Haas represents American ambition in the global sport — with Gene Haas committed to long-term growth and improved results.</p>"
+  },
+  "Racing Bulls": {
+    img:"https://i.pinimg.com/736x/88/a9/f8/88a9f8975ca081847b8164d4bd362f37.jpg",
+    tag:"Constructor · Faenza, Italy",
+    stats:[{l:"Founded",v:"2006"},{l:"Base",v:"Faenza, Italy"},{l:"Previously",v:"Toro Rosso"},{l:"Engine",v:"Honda RBPT"}],
+    bio:"<p>Racing Bulls — formerly Scuderia Toro Rosso and Scuderia AlphaTauri — is Red Bull's junior Formula 1 team, based in Faenza, Italy. The team serves as a development pathway for young Red Bull programme drivers and has launched the careers of Sebastian Vettel, Max Verstappen, Carlos Sainz, and Pierre Gasly.</p><p>Their greatest result came in 2008 when Sebastian Vettel won the Italian Grand Prix at Monza in wet conditions — a famous and unexpected victory that announced his talent to the world.</p><p>Rebranded as Racing Bulls in 2024, the team continues to develop young talent while striving for consistent points and occasional top-six finishes within the Red Bull family structure.</p>"
+  },
+  "Audi": {
+    img:"https://i.pinimg.com/1200x/cb/92/97/cb92974fb461bcb3648658c2c82ef622.jpg",
+    tag:"Constructor · Hinwil, Switzerland",
+    stats:[{l:"Entry",v:"2026"},{l:"Base",v:"Hinwil"},{l:"Formerly",v:"Sauber/Alfa Romeo"},{l:"Engine",v:"Audi F1"}],
+    bio:"<p>Audi's entry into Formula 1 is one of the most anticipated developments in the sport's recent history. The German manufacturer acquired a majority stake in the Sauber Group — the organisation behind the former Alfa Romeo F1 Team — with a full takeover completed ahead of the 2026 season.</p><p>Audi brings enormous resources, German engineering heritage, and Le Mans-winning motorsport expertise to the grid. Their project is centred on developing a new power unit in-house to comply with the radical 2026 technical regulations, which place greater emphasis on electrical power.</p><p>Operating from the Sauber base in Hinwil, Switzerland, Audi's ambition is clear: to fight at the front of Formula 1 and bring championship glory to the four-ring badge.</p>"
+  },
+  "Cadillac": {
+    img:"https://i.pinimg.com/736x/6e/95/ef/6e95ef95e3e623d37edff5309531a9f1.jpg",
+    tag:"Constructor · Indiana, USA",
+    stats:[{l:"Entry",v:"2026"},{l:"Base",v:"Indiana, USA"},{l:"Backer",v:"General Motors"},{l:"Engine",v:"Ferrari (interim)"}],
+    bio:"<p>Cadillac Formula 1 Team is the newest entrant to the World Championship, joining the grid in 2026 following years of effort to secure approval. Backed by General Motors and the TWG Global motorsport group, Cadillac represents a second American team alongside Haas.</p><p>Their approval was a landmark moment for American motorsport, reflecting the surging popularity of Formula 1 in the United States driven by Drive to Survive and three consecutive US race weekends.</p><p>Based in Indiana with strong GM backing, Cadillac is initially using customer power units while developing their own engine. Their entry signals a bold new era of American ambition in the pinnacle of motorsport.</p>"
+  }
+};
+
+const driverData = {
+  "Lewis Hamilton": {
+    img:"https://i.pinimg.com/1200x/4e/ad/41/4ead41fa921afee5bff5cb2e81a478c5.jpg",
+    tag:"#44 · Ferrari · British",
+    stats:[{l:"Born",v:"7 Jan 1985"},{l:"Nationality",v:"British"},{l:"Championships",v:"7"},{l:"Race Wins",v:"103+"}],
+    bio:"<p>Sir Lewis Hamilton is widely regarded as one of the greatest Formula 1 drivers of all time. Born in Stevenage, England, Hamilton rose through karting and junior formulae under McLaren's support, making his F1 debut in 2007 and finishing second in his very first season.</p><p>He claimed his first world title in 2008, then joined Mercedes in 2013 where he achieved the most dominant period of his career. Between 2014 and 2020, Hamilton won six of his seven world championships, equalling Michael Schumacher's record. His 103 race victories are the most in Formula 1 history.</p><p>Beyond racing, Hamilton is a passionate advocate for diversity, sustainability, and social justice. In a historic move, he joined Ferrari for the 2025 season — fulfilling a childhood dream of racing for the most iconic team in F1.</p>"
+  },
+  "Max Verstappen": {
+    img:"https://i.pinimg.com/1200x/83/c4/0e/83c40e8e59cdb081bb24d5bcfc11f731.jpg",
+    tag:"#1 · Red Bull Racing · Dutch",
+    stats:[{l:"Born",v:"30 Sep 1997"},{l:"Nationality",v:"Dutch"},{l:"Championships",v:"4"},{l:"Race Wins",v:"60+"}],
+    bio:"<p>Max Verstappen is the current dominant force in Formula 1, having won four consecutive World Drivers' Championships from 2021 to 2024. Born in Hasselt, Belgium, to racing driver Jos Verstappen and karting champion Sophie Kumpen, Max was destined for greatness from birth.</p><p>He made his F1 debut at just 17 with Toro Rosso in 2015 — the youngest driver to ever start a grand prix. Promoted to Red Bull mid-2016, he won his debut race in Spain, becoming the youngest race winner in F1 history at the time.</p><p>Verstappen's 2021 title battle with Lewis Hamilton — decided on the final lap of the final race — is one of the most dramatic in history. He then dominated 2022, 2023, and 2024 in historic fashion, breaking countless records and cementing himself as the defining driver of his generation.</p>"
+  },
+  "Charles Leclerc": {
+    img:"https://i.pinimg.com/736x/48/27/10/482710edc912d09c3688f114e25062a5.jpg",
+    tag:"#16 · Ferrari · Monégasque",
+    stats:[{l:"Born",v:"16 Oct 1997"},{l:"Nationality",v:"Monégasque"},{l:"Championships",v:"0"},{l:"Race Wins",v:"8+"}],
+    bio:"<p>Charles Leclerc is one of the most naturally gifted drivers of his generation, born and raised in Monaco — a rare feat for any F1 driver to hail from the principality where one of the sport's most famous races is held. He rose through the Ferrari Driver Academy, winning the GP2 championship in 2017.</p><p>After an impressive debut season with Sauber in 2018, Leclerc joined Ferrari in 2019 where he immediately won back-to-back races at Spa and Monza, becoming an instant fan favourite with his raw speed and emotional celebrations.</p><p>Blessed with exceptional one-lap pace and a rare natural talent for feeling the car's limits, Leclerc remains Ferrari's leading hope for a future championship. His partnership with Lewis Hamilton at Ferrari from 2025 is one of the most intriguing driver lineups in modern Formula 1.</p>"
+  },
+  "Lando Norris": {
+    img:"https://i.pinimg.com/736x/48/67/de/4867de23c09a5c312d78be8d16b009d5.jpg",
+    tag:"#4 · McLaren · British",
+    stats:[{l:"Born",v:"13 Nov 1999"},{l:"Nationality",v:"British"},{l:"Championships",v:"0"},{l:"Race Wins",v:"4+"}],
+    bio:"<p>Lando Norris is one of Formula 1's most popular and exciting young drivers, known for his blistering speed, natural car control, and disarmingly witty personality. Born in Bristol, England, Norris joined McLaren's F1 lineup in 2019 at just 19 years old.</p><p>After years of impressive performances in midfield machinery, Norris finally had a race-winning car in 2024 as McLaren's resurgence reached its peak. He claimed his first grand prix victory at the Miami Grand Prix and went on to challenge Max Verstappen for the World Championship in one of the most competitive seasons in recent memory.</p><p>A streaming personality as much as a racing driver, Norris has brought Formula 1 to entirely new audiences while proving he belongs among the sport's elite performers on track.</p>"
+  },
+  "Carlos Sainz": {
+    img:"https://i.pinimg.com/736x/6f/41/d4/6f41d429b13002a27b0469e0d7370458.jpg",
+    tag:"#55 · Williams · Spanish",
+    stats:[{l:"Born",v:"1 Sep 1994"},{l:"Nationality",v:"Spanish"},{l:"Championships",v:"0"},{l:"Race Wins",v:"4+"}],
+    bio:"<p>Carlos Sainz Jr., son of two-time World Rally Champion Carlos Sainz Sr., has carved out his own identity as one of Formula 1's most consistent and adaptable performers. Born in Madrid, Sainz has driven for Toro Rosso, Renault, McLaren, Ferrari, and Williams.</p><p>At Ferrari from 2021 to 2024, Sainz delivered some of his finest performances, winning his first grand prix in Singapore in 2023 and proving himself a consistent threat for race victories. His measured, intelligent driving style and exceptional tyre management make him formidable on any circuit.</p><p>Moving to Williams from 2025, Sainz has taken on the challenge of rebuilding a historic team, bringing his experience, technical feedback, and winning mentality to Grove in a new chapter of his career.</p>"
+  },
+  "George Russell": {
+    img:"https://i.pinimg.com/1200x/9f/7f/63/9f7f6367f480ca8a5872da5753cd9c37.jpg",
+    tag:"#63 · Mercedes · British",
+    stats:[{l:"Born",v:"15 Feb 1998"},{l:"Nationality",v:"British"},{l:"Championships",v:"0"},{l:"Race Wins",v:"3+"}],
+    bio:"<p>George Russell is a product of the Mercedes junior programme who has risen to become one of the leading drivers of his generation. Born in King's Lynn, England, Russell dominated junior categories — winning GP3 in 2017 and Formula 2 in 2018 — before his F1 debut with Williams in 2019.</p><p>Three seasons at Williams showcased his exceptional talent. He famously stood in for Lewis Hamilton at the 2020 Sakhir Grand Prix, nearly winning in his only race for Mercedes that year. Promoted to Mercedes for 2022, Russell claimed his first victory at the Brazilian Grand Prix.</p><p>Analytical, precise, and deeply technical in his approach, Russell is widely seen as the long-term cornerstone of Mercedes' future and a future championship contender.</p>"
+  },
+  "Fernando Alonso": {
+    img:"https://i.pinimg.com/1200x/ea/3e/b6/ea3eb673a5f7c92eb556b3de131f1211.jpg",
+    tag:"#14 · Aston Martin · Spanish",
+    stats:[{l:"Born",v:"29 Jul 1981"},{l:"Nationality",v:"Spanish"},{l:"Championships",v:"2"},{l:"Race Wins",v:"32+"}],
+    bio:"<p>Fernando Alonso is one of the most remarkable drivers in Formula 1 history — a two-time world champion whose longevity, speed, and competitive fire have defied the ageing process in motorsport. Born in Oviedo, Spain, Alonso became the youngest world champion in history in 2005, a record since broken by Vettel and Verstappen.</p><p>His battles with Schumacher, Hamilton, and Vettel are the stuff of legend. After winning two championships with Renault, Alonso had stints at McLaren, Ferrari, and back at McLaren, before pursuing Le Mans glory — which he won twice — as part of his Triple Crown pursuit.</p><p>His return with Alpine in 2021 and then Aston Martin from 2023 has been extraordinary. At an age when most drivers have retired, Alonso continues to fight for podiums, proving his competitive spirit burns as bright as ever.</p>"
+  },
+  "Oscar Piastri": {
+    img:"https://i.pinimg.com/736x/a2/51/ef/a251ef15db8c3d9ae425b5b999e1fc26.jpg",
+    tag:"#81 · McLaren · Australian",
+    stats:[{l:"Born",v:"6 Apr 2001"},{l:"Nationality",v:"Australian"},{l:"Championships",v:"0"},{l:"Race Wins",v:"3+"}],
+    bio:"<p>Oscar Piastri is one of the most impressive young talents to emerge in Formula 1 in recent years. Born in Melbourne, Australia, Piastri followed a methodical rise through junior categories — winning Formula Renault, Formula 3, and Formula 2 in three consecutive seasons from 2020 to 2021.</p><p>After a year as Alpine's reserve driver and a high-profile contractual dispute, he joined McLaren in 2023 alongside Lando Norris in what became one of the sport's most exciting driver pairings. His debut win came at the 2023 Baku Sprint, and he claimed his first full race victory at the 2024 Hungarian Grand Prix.</p><p>Measured, intelligent, and devastatingly quick, Piastri is already being spoken of as a future world champion and a long-term cornerstone of McLaren's title ambitions.</p>"
+  },
+  "Sergio Pérez": {
+    img:"https://i.pinimg.com/736x/17/7f/fd/177ffd1d88207fd5a720b3389531d2bd.jpg",
+    tag:"#11 · Red Bull Racing · Mexican",
+    stats:[{l:"Born",v:"26 Jan 1990"},{l:"Nationality",v:"Mexican"},{l:"Championships",v:"0"},{l:"Race Wins",v:"13+"}],
+    bio:"<p>Sergio 'Checo' Pérez is Mexico's greatest ever Formula 1 driver and a fan favourite worldwide. Born in Guadalajara, Pérez made his F1 debut with Sauber in 2011 after coming through the junior formulae with determination and sacrifice.</p><p>Known for his extraordinary tyre management and ability to nurse a car to the finish, Pérez became a genuine race winner with Racing Point in 2020, taking a stunning victory at the Sakhir Grand Prix. His performances earned him a seat at Red Bull Racing from 2021.</p><p>Pérez played a crucial supporting role in Red Bull's championship victories and claimed multiple wins of his own, including memorable victories in Monaco and Singapore. His devoted fan following in Mexico makes every Mexican Grand Prix one of the most passionate weekends on the calendar.</p>"
+  },
+  "Pierre Gasly": {
+    img:"https://i.pinimg.com/736x/d4/8d/0b/d48d0bb82c539e673985bc24f1d4df48.jpg",
+    tag:"#10 · Alpine · French",
+    stats:[{l:"Born",v:"7 Feb 1996"},{l:"Nationality",v:"French"},{l:"Championships",v:"0"},{l:"Race Wins",v:"1"}],
+    bio:"<p>Pierre Gasly is one of Formula 1's most resilient and admired drivers. Born in Rouen, France, Gasly rose through the Red Bull junior programme before a brief and difficult stint at Red Bull Racing in 2019 led to him being demoted back to Toro Rosso mid-season — a crushing setback that would have broken many drivers.</p><p>Instead, Gasly responded in the most emphatic way possible. He delivered one of the sport's most emotional victories at the 2020 Italian Grand Prix at Monza, crossing the line in tears. The win — achieved on the anniversary of his close friend Anthoine Hubert's fatal accident — was one of the most moving moments in recent F1 history.</p><p>Now at Alpine, Gasly brings French passion and hard-earned experience to the team. He remains one of the most compelling characters in the paddock, proving that resilience and determination can triumph over adversity.</p>"
+  },
+  "Esteban Ocon": {
+    img:"https://i.pinimg.com/736x/39/2d/bb/392dbb7caf8cbd81ae79c675cb7bd993.jpg",
+    tag:"#31 · Haas · French",
+    stats:[{l:"Born",v:"17 Sep 1996"},{l:"Nationality",v:"French"},{l:"Championships",v:"0"},{l:"Race Wins",v:"1"}],
+    bio:"<p>Esteban Ocon is a tenacious and determined French driver who overcame significant obstacles — including a year on the sidelines as a Mercedes reserve — to forge a successful Formula 1 career. Born in Évreux, Normandy, Ocon was supported by the Mercedes junior programme after strong performances in GP3 and Formula 3.</p><p>After stints with Manor and Force India, Ocon joined Renault/Alpine in 2020 and delivered a sensational victory at the 2021 Hungarian Grand Prix — a race of chaos that Ocon seized perfectly, holding the lead to take Alpine's first ever F1 win.</p><p>Moving to Haas from 2025, Ocon brings race-winning pedigree and front-running experience to the American team as they push for improved results in the years ahead.</p>"
+  },
+  "Lance Stroll": {
+    img:"https://i.pinimg.com/736x/22/53/ac/2253ac6a2a67bf8fa03a2ab577af45e7.jpg",
+    tag:"#18 · Aston Martin · Canadian",
+    stats:[{l:"Born",v:"29 Oct 1998"},{l:"Nationality",v:"Canadian"},{l:"Championships",v:"0"},{l:"Podiums",v:"3+"}],
+    bio:"<p>Lance Stroll is a Canadian Formula 1 driver competing for Aston Martin, a team owned by his father Lawrence Stroll. Born in Montreal, Quebec, Lance showed early promise by winning the F3 European Championship in 2016 before his F1 debut with Williams at just 18 years old in 2017.</p><p>In his debut season, Stroll became the youngest driver to start from the front row at Monza, and took his first podium at the Azerbaijan Grand Prix. He joined Racing Point (now Aston Martin) in 2019, claiming further podiums including a remarkable pole position in Turkey in 2020.</p><p>Racing alongside Fernando Alonso, Stroll has continued to develop within a team undergoing major transformation. His flashes of genuine pace and the stability of his position within the Aston Martin project make him a permanent fixture on the grid.</p>"
+  }
+};
+
+/* ====== BIOGRAPHY MODAL FUNCTIONS ====== */
+function showBio(type, name) {
+  var data = (type === 'team') ? teamData[name] : driverData[name];
+  if (!data) return;
+
+  document.getElementById('bio-img').src = data.img;
+  document.getElementById('bio-img').alt = name;
+  document.getElementById('bio-name').textContent = name;
+  document.getElementById('bio-tag').textContent = data.tag;
+
+  var statsHtml = '';
+  data.stats.forEach(function(s) {
+    statsHtml += '<div class="bio-stat"><div class="stat-label">' + s.l + '</div><div class="stat-value">' + s.v + '</div></div>';
+  });
+  document.getElementById('bio-stats').innerHTML = statsHtml;
+  document.getElementById('bio-body').innerHTML = data.bio;
+  document.getElementById('bio-box').scrollTop = 0;
+
+  var overlay = document.getElementById('bio-overlay');
+  overlay.classList.add('bio-open');
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      overlay.classList.add('bio-visible');
+    });
+  });
+  document.body.style.overflow = 'hidden';
+}
+
+function closeBio() {
+  var overlay = document.getElementById('bio-overlay');
+  overlay.classList.remove('bio-visible');
+  setTimeout(function() {
+    overlay.classList.remove('bio-open');
+    document.body.style.overflow = '';
+  }, 400);
+}
+
+function handleBioOverlayClick(e) {
+  if (e.target === document.getElementById('bio-overlay')) closeBio();
+}
+
+/* ====== NAVIGATION ====== */
+function navigate(page){
+
+const vid=document.getElementById("hero-video");
+if(vid){
+vid.pause();
+vid.muted=true;
+}
+
+const loader=document.getElementById("page-loader");
+
+/* DO NOT show loader before login */
+if(page!=="login"){
+loader.style.display="flex";
+}
+
+setTimeout(function(){
+
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+
+const nav=document.getElementById('main-nav');
+if(page==="login"){
+nav.style.display="none";
+}else{
+nav.style.display="flex";
+}
+
+const homePage=document.getElementById('page-home');
+
+if(page==="home"){
+homePage.style.display="flex";
+homePage.classList.add('active');
+
+if(vid){
+vid.currentTime=0;
+vid.muted=true;
+vid.play().catch(()=>{});
+}
+
+}else{
+homePage.style.display="none";
+}
+
+const target=document.getElementById("page-"+page);
+if(target && page!=="home"){
+target.classList.add("active");
+}
+
+document.querySelectorAll('nav a, .mobile-menu a').forEach(a=>{
+a.classList.remove('active-link');
+if(a.getAttribute('onclick') && a.getAttribute('onclick').includes("'"+page+"'")){
+a.classList.add('active-link');
+}
+});
+
+currentPage=page;
+
+if(page==="bookings"){
+loadTicket();
+}
+
+window.scrollTo(0,0);
+
+/* hide loader */
+loader.style.display="none";
+
+}, page==="login" ? 0 : 2000);
+
+}
+
+/* ====== HAMBURGER ====== */
+function toggleMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+/* ====== LOGIN ====== */
+function showLogin() {
+  document.getElementById("loginForm").style.display = "block";
+  document.getElementById("registerForm").style.display = "none";
+  document.getElementById("loginTab").classList.add("active");
+  document.getElementById("registerTab").classList.remove("active");
+}
+function showRegister() {
+  document.getElementById("loginForm").style.display = "none";
+  document.getElementById("registerForm").style.display = "block";
+  document.getElementById("registerTab").classList.add("active");
+  document.getElementById("loginTab").classList.remove("active");
+}
+function register() {
+  let email    = document.getElementById("registerEmail").value.trim();
+  let password = document.getElementById("registerPassword").value.trim();
+  let confirm  = document.getElementById("confirmPassword").value.trim();
+  if (!email || !password || !confirm) { alert("Please fill all fields"); return; }
+  if (password !== confirm) { alert("Passwords do not match"); return; }
+  localStorage.setItem("userEmail", email);
+  localStorage.setItem("userPassword", password);
+  alert("Registration successful! Please login.");
+  showLogin();
+}
+function login() {
+  let email    = document.getElementById("loginEmail").value.trim();
+  let password = document.getElementById("loginPassword").value.trim();
+  let storedEmail    = localStorage.getItem("userEmail");
+  let storedPassword = localStorage.getItem("userPassword");
+  if (email === storedEmail && password === storedPassword) {
+    sessionStorage.setItem("loggedIn", "true"); // session only – clears on tab/browser close
+    alert("Login successful!");
+    navigate('home');
+  } else {
+    alert("Invalid email or password");
+  }
+}
+
+/* ====== PAYMENT MODAL ====== */
+function openPayment(circuit) {
+  selectedCircuit = circuit;
+  localStorage.setItem("selectedCircuit", circuit);
+  document.getElementById("modalCircuitName").innerHTML = "Booking Ticket For: <b>" + circuit + "</b>";
+  document.getElementById("payName").value = "";
+  document.getElementById("payCard").value = "";
+  document.getElementById("payExpiry").value = "";
+  document.getElementById("payCVV").value = "";
+  document.getElementById("payError").innerHTML = "";
+  document.getElementById("paymentModal").classList.add("open");
+}
+function closePayment() {
+  document.getElementById("paymentModal").classList.remove("open");
+}
+// Close modal on backdrop click
+document.getElementById("paymentModal").addEventListener("click", function(e) {
+  if (e.target === this) closePayment();
+});
+
+function pay() {
+  let name   = document.getElementById("payName").value.trim();
+  let card   = document.getElementById("payCard").value.trim();
+  let expiry = document.getElementById("payExpiry").value.trim();
+  let cvv    = document.getElementById("payCVV").value.trim();
+  let error  = document.getElementById("payError");
+  error.innerHTML = "";
+
+  if (!name || !card || !expiry || !cvv)         { error.innerHTML = "All fields are required."; return; }
+  if (!/^[A-Za-z ]+$/.test(name))               { error.innerHTML = "Name must contain only letters."; return; }
+  if (!/^[0-9]{16}$/.test(card))                { error.innerHTML = "Card number must be 16 digits."; return; }
+  if (!/^(0[1-9]|1[0-2])\/[0-9]{2}$/.test(expiry)) { error.innerHTML = "Expiry must be in MM/YY format."; return; }
+  if (!/^[0-9]{3}$/.test(cvv))                  { error.innerHTML = "CVV must be 3 digits."; return; }
+
+  let ticketNumber = "F1-" + Math.floor(Math.random() * 100000);
+  let seat         = "A" + Math.floor(Math.random() * 50);
+  let raceDate     = raceSchedule[selectedCircuit].raceDate;
+  let raceTime     = raceSchedule[selectedCircuit].raceTime;
+
+  let ticketData = {
+    number: ticketNumber,
+    circuit: selectedCircuit,
+    raceDate: raceDate,
+    raceTime: raceTime,
+    seat: seat
+  };
+  localStorage.setItem("ticketData", JSON.stringify(ticketData));
+  alert("Payment Successful!");
+  closePayment();
+  showTicket(ticketData);
+}
+
+/* ====== TICKET DISPLAY ====== */
+function showTicket(ticket) {
+  let area = document.getElementById("ticketArea");
+  area.innerHTML = ""; // clear previous
+  let div = document.createElement("div");
+  div.className = "ticketBox";
+  div.innerHTML =
+    "<h3>🎟 Ticket Booked</h3>" +
+    "<b>Ticket Number:</b> " + ticket.number + "<br>" +
+    "<b>Circuit:</b> " + ticket.circuit + "<br>" +
+    "<b>Race Date:</b> " + ticket.raceDate + "<br>" +
+    "<b>Race Time:</b> " + ticket.raceTime + "<br>" +
+    "<b>Seat Number:</b> " + ticket.seat;
+  area.appendChild(div);
+}
+function loadTicket() {
+  let ticket = JSON.parse(localStorage.getItem("ticketData"));
+  if (ticket) showTicket(ticket);
+}
+
+/* ====== MUTE TOGGLE ====== */
+function toggleMute() {
+  const vid = document.getElementById('hero-video');
+  const btn = document.getElementById('muteBtn');
+  if (!vid) return;
+  vid.muted = !vid.muted;
+  btn.textContent = vid.muted ? '🔇' : '🔊';
+}
+
+/* ====== BEFORE UNLOAD – prompt login on close/refresh ====== */
+window.addEventListener("beforeunload", function(e) {
+  // Show browser's built-in "Leave site?" dialog
+  e.preventDefault();
+  e.returnValue = "Please make sure you are logged in before leaving!";
+  return e.returnValue;
+});
+
+/* ====== BOOT ====== */
+window.addEventListener("DOMContentLoaded", function() {
+  // Always require login on every fresh page load (no session persistence)
+  sessionStorage.removeItem("loggedIn");
+  navigate('login');
+});
+
+</script>
+
+<script>
+function register(){
+
+let email = document.getElementById("registerEmail").value.trim();
+let password = document.getElementById("registerPassword").value.trim();
+let confirm = document.getElementById("confirmPassword").value.trim();
+let errorBox = document.getElementById("passwordError");
+
+if(!email || !password || !confirm){
+alert("Please fill all fields");
+return;
+}
+
+if(password !== confirm){
+alert("Passwords do not match");
+return;
+}
+
+/* Password strength check */
+let strongPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&]).{8,}$/;
+
+if(!strongPattern.test(password)){
+errorBox.innerHTML =
+"⚠ Password is weak.<br>" +
+"Suggested strong password example:<br>" +
+"<b>F1Race@2026</b><br>" +
+"Use at least 8 characters with:<br>" +
+"• Uppercase letter<br>" +
+"• Lowercase letter<br>" +
+"• Number<br>" +
+"• Special symbol (@,#,$,!)";
+return;
+}
+
+errorBox.innerHTML="";
+
+localStorage.setItem("userEmail", email);
+localStorage.setItem("userPassword", password);
+
+alert("Registration successful! Please login.");
+showLogin();
+}
+</script>
+
+
+<script>
+function register(){
+
+let email = document.getElementById("registerEmail").value.trim();
+let password = document.getElementById("registerPassword").value.trim();
+let confirm = document.getElementById("confirmPassword").value.trim();
+
+let emailError = document.getElementById("registerEmailError");
+let passwordError = document.getElementById("passwordError");
+
+if(emailError) emailError.innerHTML="";
+if(passwordError) passwordError.innerHTML="";
+
+let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if(!emailPattern.test(email)){
+emailError.innerHTML="❌ Please enter a valid email (example@email.com)";
+return;
+}
+
+if(password !== confirm){
+alert("Passwords do not match");
+return;
+}
+
+let strongPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&]).{8,}$/;
+
+if(!strongPattern.test(password)){
+passwordError.innerHTML="⚠ Password is weak. Example strong password: <b>F1Race@2026</b>";
+return;
+}
+
+localStorage.setItem("userEmail", email);
+localStorage.setItem("userPassword", password);
+
+alert("Registration successful! Please login.");
+showLogin();
+}
+
+function login(){
+
+let email = document.getElementById("loginEmail").value.trim();
+let password = document.getElementById("loginPassword").value.trim();
+
+let emailError = document.getElementById("loginEmailError");
+if(emailError) emailError.innerHTML="";
+
+let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if(!emailPattern.test(email)){
+emailError.innerHTML="❌ Invalid email format (example@email.com)";
+return;
+}
+
+let storedEmail = localStorage.getItem("userEmail");
+let storedPassword = localStorage.getItem("userPassword");
+
+if(email === storedEmail && password === storedPassword){
+navigate("home");
+}else{
+alert("Invalid email or password");
+}
+}
+</script>
+
+</body>
+<div id="page-loader">
+<img src="https://i.pinimg.com/originals/2f/5e/37/2f5e374b6ee180c1a3ce346614458496.gif">
+</div>
+</html>
